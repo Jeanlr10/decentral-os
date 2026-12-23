@@ -1,0 +1,8 @@
+# bootc-image-builder config for DecentralOS Desktop (KDE Plasma ISO)
+# Anaconda installer will prompt for user creation on install; this sets defaults.
+
+[[customizations.user]]
+name = "decentral"
+groups = ["wheel", "lora", "nfc"]
+# Replace or remove and configure interactively in Anaconda
+password = "changeme"

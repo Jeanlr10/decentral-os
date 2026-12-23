@@ -1,0 +1,14 @@
+# bootc-image-builder config for DecentralOS Raspberry Pi 4/5 (.raw SD/NVMe image)
+# Uses GPT layout required by AlmaLinux bootc-images-rpi.
+
+[[customizations.user]]
+name = "pi"
+groups = ["wheel", "lora", "nfc"]
+key = "ssh-ed25519 REPLACE_WITH_YOUR_PUBLIC_KEY pi@decentral-os"
+
+[customizations.firewall]
+ports = ["7001:tcp", "9090:tcp"]
+
+[customizations.disk]
+type = "gpt"
+minsize = "10 GiB"

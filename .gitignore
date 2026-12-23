@@ -1,0 +1,5 @@
+output/
+*.iso
+*.raw
+*.raw.xz
+*.qcow2

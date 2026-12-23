@@ -1,0 +1,11 @@
+# bootc-image-builder config for DecentralOS Server (ISO / QCOW2 / RAW)
+# Replace the placeholder SSH key before building production images.
+
+[[customizations.user]]
+name = "admin"
+groups = ["wheel", "lora", "nfc"]
+# Generate with: ssh-keygen -t ed25519
+key = "ssh-ed25519 REPLACE_WITH_YOUR_PUBLIC_KEY admin@decentral-os"
+
+[customizations.firewall]
+ports = ["7001:tcp", "9090:tcp"]

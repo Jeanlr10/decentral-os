@@ -1,0 +1,12 @@
+# LoRa USB-Serial adapters (CP210x, CH340, FTDI, ESP32-S3, RP2040/Heltec/RAK/T-Beam)
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", GROUP="lora", MODE="0660", SYMLINK+="lora-cp210x-%n"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", GROUP="lora", MODE="0660", SYMLINK+="lora-ch340-%n"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d4", GROUP="lora", MODE="0660", SYMLINK+="lora-ch9102-%n"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", GROUP="lora", MODE="0660", SYMLINK+="lora-ftdi-%n"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="303a", ATTRS{idProduct}=="1001", GROUP="lora", MODE="0660", SYMLINK+="lora-esp32s3-%n"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="239a", GROUP="lora", MODE="0660", SYMLINK+="lora-nrf52-%n"
+
+# Common NFC readers for LexMesh USB/NFC payment vouchers (ACS ACR122U, NXP PN532/PN533)
+SUBSYSTEM=="usb", ATTR{idVendor}=="072f", ATTR{idProduct}=="2200", GROUP="nfc", MODE="0660"
+SUBSYSTEM=="usb", ATTR{idVendor}=="04cc", ATTR{idProduct}=="2533", GROUP="nfc", MODE="0660"
+SUBSYSTEM=="usb", ATTR{idVendor}=="04e6", ATTR{idProduct}=="5591", GROUP="nfc", MODE="0660"

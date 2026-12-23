@@ -1,0 +1,27 @@
+[Unit]
+Description=SynodSQL Replicated Node (%i)
+Documentation=https://github.com/Jeanlr10/SynodSQL
+After=network-online.target yggdrasil.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=synod
+Group=synod
+WorkingDirectory=/var/lib/synod
+EnvironmentFile=/etc/synod/%i.env
+ExecStart=/usr/local/bin/synod serve ${SYNOD_DB} --listen ${SYNOD_LISTEN} --peers ${SYNOD_PEERS} --certs ${SYNOD_CERTS}
+Restart=on-failure
+RestartSec=3
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/synod
+ReadOnlyPaths=/etc/synod
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

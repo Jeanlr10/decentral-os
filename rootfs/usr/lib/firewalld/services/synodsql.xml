@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<service>
+  <short>SynodSQL</short>
+  <description>SynodSQL HTTP/2 mTLS cluster replication and query API.</description>
+  <port protocol="tcp" port="7001"/>
+</service>

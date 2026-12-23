@@ -1,0 +1,71 @@
+name: Build DecentralOS bootc Images
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly rebuild to pick up upstream AlmaLinux security updates
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - edition: server
+            base_image: quay.io/almalinuxorg/almalinux-bootc:10
+            platform: linux/amd64
+            runner: ubuntu-latest
+          - edition: server
+            base_image: quay.io/almalinuxorg/almalinux-bootc:10
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - edition: rpi
+            base_image: quay.io/almalinuxorg/almalinux-bootc-rpi:latest
+            platform: linux/arm64
+            runner: ubuntu-24.04-arm
+          - edition: desktop
+            base_image: quay.io/almalinuxorg/atomic-desktop-kde:latest
+            platform: linux/amd64
+            runner: ubuntu-latest
+
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push ${{ matrix.edition }} (${{ matrix.platform }})
+        uses: redhat-actions/buildah-build@v2
+        with:
+          image: decentral-os-${{ matrix.edition }}
+          tags: latest
+          containerfiles: Containerfile
+          platforms: ${{ matrix.platform }}
+          build-args: |
+            EDITION=${{ matrix.edition }}
+            BASE_IMAGE=${{ matrix.base_image }}
+
+      - name: Push to GHCR
+        if: github.event_name != 'pull_request'
+        uses: redhat-actions/push-to-registry@v2
+        with:
+          image: decentral-os-${{ matrix.edition }}
+          tags: latest
+          registry: ghcr.io/${{ github.repository_owner }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}

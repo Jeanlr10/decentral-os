@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# decentral-ctl: Unified status & helper CLI for DecentralOS nodes.
+
+usage() {
+  cat <<'EOF'
+Usage: decentral-ctl <command>
+
+Commands:
+  status        Show status of SynodSQL, LexMesh, Yggdrasil, WireGuard, LoRa, and NFC
+  verify-lean   Verify the bundled LexMesh Lean 4 formal contracts
+  ygg-addr      Print this node's Yggdrasil IPv6 address
+  help          Show this help message
+EOF
+}
+
+cmd_status() {
+  echo "=== DecentralOS Node Status ==="
+  if [ -f /etc/decentral-os-release ]; then
+    # shellcheck disable=SC1091
+    source /etc/decentral-os-release
+    echo "Edition: ${EDITION:-unknown}"
+  fi
+  echo
+
+  echo "--- Core Binaries ---"
+  printf "  lexmesh:   %s\n" "$(command -v lexmesh || echo missing)"
+  printf "  synod:     %s\n" "$(command -v synod || echo missing)"
+  printf "  yggdrasil: %s\n" "$(command -v yggdrasil || echo missing)"
+  printf "  lake:      %s\n" "$(command -v lake || echo missing)"
+  echo
+
+  echo "--- Services ---"
+  for svc in yggdrasil.service pcscd.socket cockpit.socket; do
+    if systemctl list-unit-files "${svc}" >/dev/null 2>&1; then
+      printf "  %-20s %s\n" "${svc}" "$(systemctl is-active "${svc}" 2>/dev/null || true)"
+    fi
+  done
+  echo "  SynodSQL instances:"
+  systemctl list-units --type=service --all 'synod@*.service' --no-legend 2>/dev/null | sed 's/^/    /' || true
+  echo
+
+  echo "--- Mesh Networking ---"
+  if command -v yggdrasilctl >/dev/null 2>&1; then
+    yggdrasilctl getSelf 2>/dev/null | sed 's/^/  /' || echo "  yggdrasil not running"
+  fi
+  if command -v wg >/dev/null 2>&1; then
+    wg show interfaces 2>/dev/null | sed 's/^/  WireGuard interfaces: /' || true
+  fi
+  echo
+
+  echo "--- Hardware (LoRa Serial / NFC) ---"
+  ls -l /dev/lora* /dev/ttyUSB* /dev/ttyACM* 2>/dev/null | sed 's/^/  /' || echo "  No USB-serial / LoRa devices detected"
+}
+
+cmd_verify_lean() {
+  local workdir
+  workdir="$(mktemp -d)"
+  trap 'rm -rf "${workdir}"' EXIT
+  cp -r /usr/share/lexmesh/contracts "${workdir}/contracts"
+  echo "==> Verifying LexMesh Lean 4 contracts in ${workdir}/contracts"
+  (cd "${workdir}/contracts" && lake build)
+}
+
+cmd_ygg_addr() {
+  yggdrasilctl getSelf | awk '/IPv6 address:/ {print $3}'
+}
+
+case "${1:-status}" in
+  status)      cmd_status ;;
+  verify-lean) cmd_verify_lean ;;
+  ygg-addr)    cmd_ygg_addr ;;
+  help|-h|--help) usage ;;
+  *)
+    echo "Unknown command: $1" >&2
+    usage >&2
+    exit 1
+    ;;
+esac
